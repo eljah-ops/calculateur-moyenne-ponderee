@@ -1,10 +1,14 @@
 # Calculateur de moyenne pondérée
 
-Une petite page web pour calculer une moyenne sur 20 à partir de notes et de coefficients. Elle s'ouvre directement dans un navigateur, sans installation ni connexion, et vos notes restent sur votre appareil.
+Une petite page web pour calculer une moyenne sur 20 à partir de notes et de coefficients. Elle fonctionne en ligne ou hors connexion, sans installation, et vos notes restent sur votre appareil.
+
+**[Utiliser le calculateur en ligne](https://eljah-ops.github.io/calculateur-moyenne-ponderee/)**
 
 ![Le calculateur affichant une moyenne de 12,79 sur 20 pour trois matières](docs/capture.png)
 
 ## Utilisation
+
+Le plus simple est d'ouvrir la [version en ligne](https://eljah-ops.github.io/calculateur-moyenne-ponderee/). Pour l'utiliser sans connexion :
 
 1. Téléchargez le projet : bouton **Code**, puis **Download ZIP**, ou :
 
