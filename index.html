@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculateur de moyenne pondérée</title>
+  <style>
+    :root {
+      --bg: #f6f7f5;
+      --surface: #ffffff;
+      --surface-muted: #eff2f0;
+      --border: #d4dcd7;
+      --border-strong: #728179;
+      --text: #182420;
+      --text-muted: #4a5a53;
+      --placeholder: #5e6d66;
+      --primary: #1b5e4a;
+      --primary-hover: #144839;
+      --primary-text: #ffffff;
+      --danger: #912018;
+      --danger-border: #d9a19c;
+      --danger-bg-hover: #fdf2f2;
+      --focus: #0f4c81;
+      --success-bg: #ebf5f0;
+      --success-border: #1b5e4a;
+      --success-text: #124334;
+      --error-bg: #fdf2f2;
+      --error-border: #b42318;
+      --error-text: #8a1c13;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow: 0 2px 8px rgba(24, 36, 32, 0.06), 0 12px 32px rgba(24, 36, 32, 0.05);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding: 16px 12px 40px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .page {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .carte {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 20px 16px;
+    }
+
+    .entete {
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .entete__titre {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .entete__aide {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--text-muted);
+    }
+
+    .entetes-colonnes {
+      display: none;
+    }
+
+    .liste-matieres {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .ligne {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12px;
+      padding: 14px;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .champ {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .champ--matiere {
+      grid-column: 1 / -1;
+    }
+
+    .champ__label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .champ__input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 1rem;
+      line-height: 1.3;
+      color: var(--text);
+      background-color: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .champ__input--numerique {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .champ__input::placeholder {
+      color: var(--placeholder);
+      opacity: 1;
+    }
+
+    .champ__input:hover {
+      border-color: var(--text);
+    }
+
+    .ligne__action {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .etat-vide {
+      margin: 0 0 16px;
+      padding: 20px 16px;
+      text-align: center;
+      font-size: 0.9375rem;
+      color: var(--text-muted);
+      background-color: var(--surface-muted);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+    }
+
+    .etat-vide[hidden] {
+      display: none;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.25;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+
+    .btn--primaire {
+      background-color: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+
+    .btn--primaire:hover {
+      background-color: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn--secondaire {
+      background-color: var(--surface);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .btn--secondaire:hover {
+      background-color: var(--success-bg);
+    }
+
+    .btn-supprimer {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--danger);
+      background-color: var(--surface);
+      border: 1px solid var(--danger-border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .btn-supprimer:hover {
+      background-color: var(--danger-bg-hover);
+      border-color: var(--danger);
+    }
+
+    .champ__input:focus-visible,
+    .btn:focus-visible,
+    .btn-supprimer:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .resultat {
+      margin-top: 22px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      border-left-width: 5px;
+      background-color: var(--surface-muted);
+      color: var(--text);
+    }
+
+    .resultat--succes {
+      background-color: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .resultat--erreur {
+      background-color: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-text);
+    }
+
+    .resultat__entete {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .resultat__icone {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .resultat__icone[hidden] {
+      display: none;
+    }
+
+    .resultat__titre {
+      margin: 0;
+      font-size: 0.875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .resultat__valeur {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .resultat--succes .resultat__valeur {
+      font-size: 1.875rem;
+      font-weight: 700;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .resultat--erreur .resultat__valeur {
+      font-weight: 600;
+    }
+
+    .resultat__detail {
+      margin: 6px 0 0;
+      font-size: 0.9375rem;
+      color: var(--text-muted);
+    }
+
+    .resultat--succes .resultat__detail {
+      color: var(--success-text);
+    }
+
+    .resultat__detail[hidden] {
+      display: none;
+    }
+
+    .pied {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    @media (min-width: 640px) {
+      body {
+        padding: 36px 24px 56px;
+      }
+
+      .carte {
+        padding: 28px 32px;
+      }
+
+      .entete__titre {
+        font-size: 1.75rem;
+      }
+
+      .entetes-colonnes {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 128px 128px 112px;
+        gap: 12px;
+        padding: 0 12px 8px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-muted);
+      }
+
+      .liste-matieres {
+        gap: 10px;
+      }
+
+      .ligne {
+        grid-template-columns: minmax(0, 1fr) 128px 128px 112px;
+        align-items: center;
+        padding: 10px 12px;
+      }
+
+      .champ--matiere {
+        grid-column: auto;
+      }
+
+      .champ__label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .ligne__action {
+        grid-column: auto;
+        justify-content: stretch;
+      }
+
+      .btn-supprimer {
+        width: 100%;
+      }
+
+      .actions {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .champ__input,
+      .btn,
+      .btn-supprimer {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="carte" aria-labelledby="titre-page">
+      <header class="entete">
+        <h1 id="titre-page" class="entete__titre">Calculateur de moyenne pondérée</h1>
+        <p class="entete__aide">
+          Saisissez des notes sur 20 et des coefficients positifs. La virgule décimale (par exemple 12,5) est acceptée.
+        </p>
+      </header>
+
+      <form id="formulaire-moyenne" novalidate>
+        <div class="entetes-colonnes" aria-hidden="true">
+          <span>Matière</span>
+          <span>Note / 20</span>
+          <span>Coefficient</span>
+          <span></span>
+        </div>
+
+        <div id="liste-matieres" class="liste-matieres" aria-label="Liste des matières"></div>
+
+        <p id="etat-vide" class="etat-vide" hidden>
+          Aucune matière enregistrée. Cliquez sur « Ajouter une matière » pour saisir des notes.
+        </p>
+
+        <div class="actions">
+          <button type="button" id="btn-ajouter" class="btn btn--secondaire">
+            Ajouter une matière
+          </button>
+          <button type="submit" id="btn-calculer" class="btn btn--primaire">
+            Calculer la moyenne
+          </button>
+        </div>
+      </form>
+
+      <div id="resultat" class="resultat" role="status" aria-live="polite" aria-atomic="true">
+        <div class="resultat__entete">
+          <svg id="icone-succes" class="resultat__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M8.5 12.5l2.3 2.3 4.7-5"></path>
+          </svg>
+          <svg id="icone-erreur" class="resultat__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <circle cx="12" cy="12" r="9"></circle>
+            <line x1="12" y1="8" x2="12" y2="12.5"></line>
+            <circle cx="12" cy="16" r="0.6" fill="currentColor" stroke="none"></circle>
+          </svg>
+          <p id="resultat-titre" class="resultat__titre">Résultat</p>
+        </div>
+        <p id="resultat-valeur" class="resultat__valeur">
+          Renseignez les notes et coefficients puis cliquez sur « Calculer la moyenne ».
+        </p>
+        <p id="resultat-detail" class="resultat__detail" hidden></p>
+      </div>
+    </section>
+
+    <p class="pied">Notes évaluées sur 20, résultat arrondi à deux décimales.</p>
+  </main>
+
+  <script src="moyenne.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var formulaire = document.getElementById("formulaire-moyenne");
+      var listeMatieres = document.getElementById("liste-matieres");
+      var etatVide = document.getElementById("etat-vide");
+      var btnAjouter = document.getElementById("btn-ajouter");
+      var resultat = document.getElementById("resultat");
+      var resultatTitre = document.getElementById("resultat-titre");
+      var resultatValeur = document.getElementById("resultat-valeur");
+      var resultatDetail = document.getElementById("resultat-detail");
+      var iconeSucces = document.getElementById("icone-succes");
+      var iconeErreur = document.getElementById("icone-erreur");
+
+      var compteurIds = 0;
+      var LIGNES_INITIALES = 3;
+
+      function creerChamp(options) {
+        var wrapper = document.createElement("div");
+        wrapper.className = "champ " + options.classeWrapper;
+
+        var label = document.createElement("label");
+        label.className = "champ__label";
+        label.htmlFor = options.id;
+        label.textContent = options.libelle;
+
+        var indexSr = document.createElement("span");
+        indexSr.className = "sr-only";
+        indexSr.setAttribute("data-role", "index-ligne");
+        label.appendChild(indexSr);
+
+        var input = document.createElement("input");
+        input.id = options.id;
+        input.name = options.nom;
+        input.type = "text";
+        input.className = options.numerique
+          ? "champ__input champ__input--numerique"
+          : "champ__input";
+        input.autocomplete = "off";
+        input.placeholder = options.placeholder;
+        input.setAttribute("data-champ", options.dataChamp);
+        if (options.numerique) {
+          input.setAttribute("inputmode", "decimal");
+        }
+
+        wrapper.appendChild(label);
+        wrapper.appendChild(input);
+
+        return { wrapper: wrapper, input: input };
+      }
+
+      function mettreAJourEtatVide() {
+        var aucune = listeMatieres.children.length === 0;
+        etatVide.hidden = !aucune;
+      }
+
+      function mettreAJourAriaSuppression(ligne, numero) {
+        var btnSupprimer = ligne.querySelector(".btn-supprimer");
+        var inputMatiere = ligne.querySelector('[data-champ="matiere"]');
+        var nomMatiere = inputMatiere ? inputMatiere.value.trim() : "";
+
+        if (!btnSupprimer) {
+          return;
+        }
+
+        if (nomMatiere !== "") {
+          btnSupprimer.setAttribute(
+            "aria-label",
+            "Supprimer la ligne " + numero + " (" + nomMatiere + ")"
+          );
+        } else {
+          btnSupprimer.setAttribute(
+            "aria-label",
+            "Supprimer la ligne " + numero
+          );
+        }
+      }
+
+      function mettreAJourLibellesLignes() {
+        var lignes = listeMatieres.querySelectorAll(".ligne");
+        for (var i = 0; i < lignes.length; i += 1) {
+          var numero = i + 1;
+          var ligne = lignes[i];
+          ligne.setAttribute("data-numero", String(numero));
+
+          var etiquetteGroupe = ligne.querySelector('[data-role="titre-groupe"]');
+          if (etiquetteGroupe) {
+            etiquetteGroupe.textContent = "Ligne " + numero;
+          }
+
+          var indices = ligne.querySelectorAll('[data-role="index-ligne"]');
+          for (var j = 0; j < indices.length; j += 1) {
+            indices[j].textContent = " (ligne " + numero + ")";
+          }
+
+          mettreAJourAriaSuppression(ligne, numero);
+        }
+        mettreAJourEtatVide();
+      }
+
+      function creerLigne() {
+        compteurIds += 1;
+        var uid = compteurIds;
+
+        var ligne = document.createElement("div");
+        ligne.className = "ligne";
+        ligne.setAttribute("role", "group");
+
+        var titreGroupeId = "groupe-ligne-" + uid;
+        var titreGroupe = document.createElement("span");
+        titreGroupe.id = titreGroupeId;
+        titreGroupe.className = "sr-only";
+        titreGroupe.setAttribute("data-role", "titre-groupe");
+        ligne.setAttribute("aria-labelledby", titreGroupeId);
+        ligne.appendChild(titreGroupe);
+
+        var champMatiere = creerChamp({
+          classeWrapper: "champ--matiere",
+          id: "matiere-" + uid,
+          nom: "matiere-" + uid,
+          libelle: "Matière",
+          placeholder: "Ex. Mathématiques",
+          dataChamp: "matiere",
+          numerique: false
+        });
+
+        var champNote = creerChamp({
+          classeWrapper: "champ--note",
+          id: "note-" + uid,
+          nom: "note-" + uid,
+          libelle: "Note (sur 20)",
+          placeholder: "Ex. 12,5",
+          dataChamp: "note",
+          numerique: true
+        });
+
+        var champCoeff = creerChamp({
+          classeWrapper: "champ--coeff",
+          id: "coefficient-" + uid,
+          nom: "coefficient-" + uid,
+          libelle: "Coefficient",
+          placeholder: "Ex. 2",
+          dataChamp: "coefficient",
+          numerique: true
+        });
+
+        var action = document.createElement("div");
+        action.className = "ligne__action";
+
+        var btnSupprimer = document.createElement("button");
+        btnSupprimer.type = "button";
+        btnSupprimer.className = "btn-supprimer";
+        btnSupprimer.textContent = "Supprimer";
+
+        action.appendChild(btnSupprimer);
+
+        ligne.appendChild(champMatiere.wrapper);
+        ligne.appendChild(champNote.wrapper);
+        ligne.appendChild(champCoeff.wrapper);
+        ligne.appendChild(action);
+
+        champMatiere.input.addEventListener("input", function () {
+          var numero = Number(ligne.getAttribute("data-numero")) || 1;
+          mettreAJourAriaSuppression(ligne, numero);
+        });
+
+        btnSupprimer.addEventListener("click", function () {
+          var suivante = ligne.nextElementSibling;
+          var precedente = ligne.previousElementSibling;
+          ligne.remove();
+          mettreAJourLibellesLignes();
+
+          if (suivante) {
+            var btnSuivant = suivante.querySelector(".btn-supprimer");
+            if (btnSuivant) {
+              btnSuivant.focus();
+            }
+          } else if (precedente) {
+            var btnPrecedent = precedente.querySelector(".btn-supprimer");
+            if (btnPrecedent) {
+              btnPrecedent.focus();
+            }
+          } else {
+            btnAjouter.focus();
+          }
+        });
+
+        return { ligne: ligne, inputMatiere: champMatiere.input };
+      }
+
+      function ajouterLigne(donnerFocus) {
+        var creee = creerLigne();
+        listeMatieres.appendChild(creee.ligne);
+        mettreAJourLibellesLignes();
+        if (donnerFocus) {
+          creee.inputMatiere.focus();
+        }
+      }
+
+      function afficherSucces(moyenne, nbLignes) {
+        var valeurPropre = moyenne === 0 ? 0 : moyenne;
+        var texteMoyenne = valeurPropre.toFixed(2).replace(".", ",");
+
+        resultat.className = "resultat resultat--succes";
+        iconeSucces.hidden = false;
+        iconeErreur.hidden = true;
+        resultatTitre.textContent = "Moyenne pondérée";
+        resultatValeur.textContent = texteMoyenne + " / 20";
+        resultatDetail.textContent =
+          nbLignes === 1
+            ? "Calculée à partir de 1 matière."
+            : "Calculée à partir de " + nbLignes + " matières.";
+        resultatDetail.hidden = false;
+      }
+
+      function afficherErreur(message) {
+        resultat.className = "resultat resultat--erreur";
+        iconeSucces.hidden = true;
+        iconeErreur.hidden = false;
+        resultatTitre.textContent = "Erreur";
+        resultatValeur.textContent = message;
+        resultatDetail.textContent = "";
+        resultatDetail.hidden = true;
+      }
+
+      btnAjouter.addEventListener("click", function () {
+        ajouterLigne(true);
+      });
+
+      formulaire.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        if (typeof calculerMoyenne !== "function") {
+          afficherErreur("Le fichier de calcul moyenne.js n’est pas chargé.");
+          return;
+        }
+
+        var elementsLignes = listeMatieres.querySelectorAll(".ligne");
+        var lignes = [];
+
+        for (var i = 0; i < elementsLignes.length; i += 1) {
+          var el = elementsLignes[i];
+          var inputNote = el.querySelector('[data-champ="note"]');
+          var inputCoeff = el.querySelector('[data-champ="coefficient"]');
+          lignes.push({
+            note: inputNote ? inputNote.value : "",
+            coefficient: inputCoeff ? inputCoeff.value : ""
+          });
+        }
+
+        var reponse;
+        try {
+          reponse = calculerMoyenne(lignes);
+        } catch (_err) {
+          afficherErreur("Une erreur inattendue est survenue pendant le calcul.");
+          return;
+        }
+
+        if (
+          reponse &&
+          reponse.ok === true &&
+          typeof reponse.moyenne === "number" &&
+          Number.isFinite(reponse.moyenne)
+        ) {
+          afficherSucces(reponse.moyenne, lignes.length);
+        } else if (
+          reponse &&
+          typeof reponse.erreur === "string" &&
+          reponse.erreur.trim() !== ""
+        ) {
+          afficherErreur(reponse.erreur);
+        } else {
+          afficherErreur("Réponse invalide retournée par calculerMoyenne.");
+        }
+      });
+
+      for (var k = 0; k < LIGNES_INITIALES; k += 1) {
+        ajouterLigne(false);
+      }
+    })();
+  </script>
+</body>
+</html>
